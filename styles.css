@@ -107,3 +107,6 @@ html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}body{margin:0;backgrou
 .nv::before{right:0}
 @media (min-width:761px){.p .en h2{font-size:32px}.en{padding:28px 36px}.p .en .bt{min-height:46px;font-size:15px;padding:0 24px}}
 @media (max-width:760px){.p .l2,.p .bb,.si4 small{text-wrap:balance}.p .en h2{font-size:24px}.en{padding:22px;gap:16px}.p .en .bt{min-height:44px;font-size:14.5px;padding:0 20px}.p .ih h1{font-size:30px}.p .ih .tx{font-size:15px;margin-top:10px}}
+/* lighter illustration, more air around it */
+@media (min-width:761px){.hd{padding-top:18px;padding-bottom:14px}.nv{gap:6px}.cs{height:clamp(150px,12.5vw,180px);margin-top:14px;margin-bottom:0}.p .tl2{margin-top:10px}.p .tg{font-size:20px;transform:translateY(calc(-100% - 10px))}.p .tx2{font-size:15px;line-height:1.6}.hm{padding-top:78px}.p h1 .k{margin-bottom:8px}.p .hm .st8{margin-top:14px}.as{margin-top:28px;padding:16px 0}.wn{margin-top:28px}}
+@media (max-width:760px){.p .cs{padding-top:18px}.p .cs canvas{height:100px}.p .tl2,.p .tg{margin-top:10px}.p .hm{padding-top:32px}}
