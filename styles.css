@@ -270,3 +270,7 @@
 @media (max-width:760px){.p .gx .bt{width:100%}.gx .f2{grid-template-columns:repeat(2,minmax(0,1fr))}.p .gx .sum{font-size:20px}.ci{grid-template-columns:minmax(0,1fr)}.ci .tg9{order:-1}.sp9.plan{padding:18px 16px}.pl9 li{grid-template-columns:20px minmax(0,1fr)}.pl9 .tg9{grid-column:2}.en9 li{grid-template-columns:minmax(0,1fr) auto}.en9 .sg9{grid-column:1/-1;width:100%}.sg9 button{flex:1;padding:0 6px!important}.r39 .sg9{width:100%}}
 @media print{.p .hd,.p .en,.gx form,.gx .fm,.bar9,.sn9 .sg,.gx .cs9,.gx textarea,.gx .aq9{display:none!important}.gx .fan{display:block;margin-top:16px}.ci,.pl9 li{break-inside:avoid}.sn9 pre{max-height:none}}
 .p .gx .fr2 .st{background:none;border-radius:0;padding:0}.p .gx .fr2 .on .st{font-weight:600}.gx .gd9{margin-top:26px;border-top:1px solid var(--ln);padding-top:16px}.sp9 .gd9{margin-top:14px}.sp9 .cu9+.gd9{margin-top:0}.gx .gd9 summary{font-size:15px;font-weight:500;color:#0B7A53}.gd9 ul{margin-top:10px!important}.gd9 .ci{padding:11px 0}@media (max-width:760px){.gx .fr2{margin-top:30px}.p .gx .ih h1{font-size:32px}}@media print{.gd9{display:none}}
+
+/* step 1: tile over its slot */
+@media (min-width:900px){.sb .hs .hp1{grid-template-columns:74px minmax(0,1fr);gap:16px}}@media (max-width:760px){.sb .hs .hp1{grid-template-columns:78px minmax(0,1fr);gap:16px}.p .sb .hs h3+p{text-wrap:balance}}
+.on .tl7{animation:tile .9s .35s both cubic-bezier(.3,1.25,.5,1)}@keyframes tile{from{opacity:0;transform:translateY(-58px)}}@media (prefers-reduced-motion:reduce){.on .tl7{animation:none}}
