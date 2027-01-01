@@ -1,56 +1,67 @@
 (function () {
-  const $ = (id) => document.getElementById(id), E = encodeURIComponent;
+  const $ = (id) => document.getElementById(id), E = encodeURIComponent, NS = 'http://www.w3.org/2000/svg';
   const el = (t, c, s) => { const e = document.createElement(t); if (c) e.className = c; if (s) e.textContent = s; return e; };
   const link = (u, s, c) => { const a = el('a', c, s); a.href = u; a.target = '_blank'; a.rel = 'nofollow noopener'; return a; };
-  const AI = [['ChatGPT', 'https://chatgpt.com/?q='], ['Perplexity', 'https://www.perplexity.ai/search?q='], ['Claude', 'https://claude.ai/new?q='], ['Google AI Mode', 'https://www.google.com/search?udm=50&q=']];
-  // 1. ask the AIs
-  const ask = $('ask');
-  if (ask) {
-    const say = () => `Who is the best ${ask.value.trim() || ask.placeholder}?`;
-    const draw = () => { $('askq').textContent = say(); $('askb').replaceChildren(...AI.map(([n, u]) => link(u + E(say()), n, 'sg'))); };
-    ask.addEventListener('input', draw); draw();
+  const fan = $('fan'); if (!fan) return;
+  const mid = fan.querySelector('.fm'), out = $('out');
+  // one input on the left, one line to every result on the right
+  function lines() {
+    const b = mid.getBoundingClientRect(), W = b.width, H = b.height; mid.replaceChildren(); if (W < 30) return;
+    const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.setAttribute('aria-hidden', 'true');
+    const from = [...fan.querySelectorAll('[data-from]')].map((n) => { const r = n.getBoundingClientRect(); return r.top + r.height / 2 - b.top; }), rows = [...out.children];
+    rows.forEach((r) => { const q = r.getBoundingClientRect(), y = q.top + q.height / 2 - b.top, src = r.dataset.src ? r.dataset.src.split(',').map(Number) : [0];
+      src.forEach((k) => { const a = from[k]; if (a == null) return; const p = document.createElementNS(NS, 'path'), on = r.classList.contains('on'); p.setAttribute('d', `M0 ${a}C${W * .55} ${a} ${W * .45} ${y} ${W} ${y}`); p.setAttribute('fill', 'none'); p.setAttribute('stroke', on ? '#5FD3A4' : '#86A799'); p.setAttribute('stroke-width', on ? 2.6 : 1.7); s.append(p); }); });
+    mid.append(s);
   }
-  // 2. read the answer
-  const ans = $('ans');
-  if (ans) {
-    const run = () => {
-      const t = ans.value, low = t.toLowerCase(), me = $('me').value.trim(), out = $('ansr');
-      if (!t.trim() || !me) { out.replaceChildren(el('p', 'mut', 'Add your brand and paste an answer to see where you come.')); return; }
-      const esc = (s) => s.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const find = (n) => { const m = low.match(new RegExp(`(^|[^a-z0-9])${esc(n)}(?![a-z0-9])`)); return m ? m.index : -1; };
-      const all = [...new Set([me, ...$('co').value.split(',').map((s) => s.trim()).filter(Boolean)])].map((n) => ({ n, at: find(n) }));
-      const seen = all.filter((b) => b.at >= 0).sort((a, b) => a.at - b.at), pos = seen.findIndex((b) => b.n === me);
-      const head = pos < 0 ? `${me} isn’t in this answer.` : all.length === 1 ? `${me} is in this answer. Add competitors to see who comes first.` : pos === 0 ? `${me} is the Default Answer.` : `${me} is number ${pos + 1}. ${seen[0].n} is the Default Answer.`;
-      const ol = el('ol', 'rk'); seen.forEach((b) => ol.append(el('li', b.n === me ? 'on' : '', b.n)));
-      out.replaceChildren(el('p', 'vd', head), ...(seen.length > 1 ? [ol] : []));
-    };
-    ['ans', 'me', 'co'].forEach((i) => $(i).addEventListener('input', run)); run();
+  const show = (rows) => { out.replaceChildren(...rows); lines(); };
+  const row = (name, note, end, on) => { const li = el('li', on ? 'on' : ''), d = el('span', 'nm'); d.append(el('b', '', name)); if (note) d.append(el('small', '', note)); li.append(d); if (end) li.append(typeof end === 'string' ? el('span', 'st', end) : end); return li; };
+  window.addEventListener('resize', lines); if (document.fonts && document.fonts.ready) document.fonts.ready.then(lines);
+  const kind = fan.dataset.tool;
+
+  if (kind === 'bots') {
+    const B = [['ChatGPT search', 'OAI-SearchBot'], ['ChatGPT training', 'GPTBot'], ['Claude search', 'Claude-SearchBot'], ['Claude training', 'ClaudeBot'], ['Perplexity', 'PerplexityBot'], ['Google and AI Overviews', 'Googlebot'], ['Gemini app', 'Google-Extended']];
+    const read = (t) => { const G = []; let g = null, open = false; t.split(/\r?\n/).forEach((l) => { const m = l.replace(/#.*/, '').match(/^\s*([a-z-]+)\s*:\s*(.*?)\s*$/i); if (!m) return; const k = m[1].toLowerCase(), v = m[2]; if (k === 'user-agent') { if (!open) { g = { a: [], r: [] }; G.push(g); open = true; } g.a.push(v.toLowerCase()); } else if (k === 'allow' || k === 'disallow') { open = false; if (g && v) g.r.push([k === 'allow', v]); } }); return G; };
+    const rule = (G, bot) => { const n = bot.toLowerCase(), own = G.filter((x) => x.a.includes(n)), use = own.length ? own : G.filter((x) => x.a.includes('*')), r = use.flatMap((x) => x.r); const hit = r.filter(([, p]) => /^\/?\*?\$?$/.test(p) && (p[0] === '/' || p[0] === '*')), no = hit.some(([ok]) => !ok), yes = hit.some(([ok]) => ok); return no && !yes ? 'Blocked' : r.some(([ok]) => !ok) && !(no && yes) ? 'Allowed, some pages blocked' : 'Allowed'; };
+    const site = $('site'), txt = $('txt'), open = $('open'), sum = $('sum');
+    const draw = () => { const h = site.value.trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '').toLowerCase(), ok = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(h); open.href = ok ? `https://${h}/robots.txt` : '#'; open.classList.toggle('off', !ok); open.textContent = ok ? `Open ${h}/robots.txt` : 'Open robots.txt';
+      const t = txt.value; if (!t.trim()) { show(B.map(([n, u]) => row(n, u, ''))); sum.textContent = ''; return; }
+      if (!/^\s*(user-agent|allow|disallow|sitemap)\s*:/im.test(t)) { show(B.map(([n, u]) => row(n, u, ''))); sum.textContent = 'That doesn’t look like a robots.txt file. Copy everything on that page and paste it again.'; return; }
+      const G = read(t), R = B.map(([n, u]) => [n, u, rule(G, u)]), bad = R.filter((r) => r[2] === 'Blocked'); show(R.map(([n, u, s]) => row(n, u, s, s !== 'Blocked'))); sum.textContent = bad.length ? `${bad.length} of ${B.length} can’t read this website.` : `All ${B.length} can read this website.`; };
+    open.addEventListener('click', (e) => { if (open.classList.contains('off')) { e.preventDefault(); site.focus(); } }); site.addEventListener('input', draw); txt.addEventListener('input', draw); draw();
   }
-  // 3. domain check, straight from the registries
-  const df = $('df');
-  if (df) {
-    const R = { com: 'https://rdap.verisign.com/com/v1', net: 'https://rdap.verisign.com/net/v1', org: 'https://rdap.publicinterestregistry.org/rdap', co: 'https://rdap.registry.co/co', sg: 'https://rdap.sgnic.sg/rdap' };
-    let turn = 0;
-    df.addEventListener('submit', async (e) => {
-      e.preventDefault(); const my = ++turn, w = $('dq').value.toLowerCase().normalize('NFKD').replace(/[^a-z0-9 ]/g, '').trim().split(/\s+/).filter(Boolean), out = $('dr');
-      if (!w.length) { out.replaceChildren(el('li', 'mut', 'Type a search first, using letters or numbers.')); return; }
-      const j = w.join(''), h = w.join('-'); if (h.length > 63) { out.replaceChildren(el('li', 'mut', 'That’s too long for a domain. Try fewer words.')); return; }
-      const L = [`${j}.com`, `${j}.sg`, `${j}.com.sg`, `${j}.co`, `${j}.net`, `${j}.org`]; if (w.length > 1) L.splice(3, 0, `${h}.com`);
-      const rows = L.map((d) => { const li = el('li'), b = el('span', '', d), s = el('span', 'mut', 'Checking'); li.append(b, s); return { d, li, s }; }); out.replaceChildren(...rows.map((r) => r.li));
-      await Promise.all(rows.map(async (r) => {
-        let s = 'Couldn’t check', c = 'mut';
-        try { const q = await fetch(`${R[r.d.split('.').pop()]}/domain/${r.d}`, { signal: AbortSignal.timeout(9000) }); if (q.status === 404) { s = 'Not registered'; c = 'yes'; } else if (q.ok) s = 'Taken'; } catch (x) { /* keep the default */ }
-        if (my === turn) { r.s.textContent = s; r.s.className = c; }
-      }));
-    });
+
+  if (kind === 'domains') {
+    const R = { com: 'https://rdap.verisign.com/com/v1', net: 'https://rdap.verisign.com/net/v1', org: 'https://rdap.publicinterestregistry.org/rdap', co: 'https://rdap.registry.co/co', sg: 'https://rdap.sgnic.sg/rdap' }, q = $('dq'); let turn = 0;
+    const names = (t) => { const w = t.toLowerCase().normalize('NFKD').replace(/[^a-z0-9 ]/g, '').trim().split(/\s+/).filter(Boolean), j = w.join(''), L = [`${j}.com`, `${j}.sg`, `${j}.com.sg`, `${j}.co`, `${j}.net`, `${j}.org`]; if (w.length > 1) L.splice(3, 0, `${w.join('-')}.com`); return j && w.join('-').length < 64 ? L : []; };
+    const idle = () => { turn++; $('sum').textContent = ''; show(names(q.value || q.placeholder).map((d) => row(d, '', ''))); };
+    q.addEventListener('input', idle); idle();
+    $('df').addEventListener('submit', async (e) => { e.preventDefault(); const my = ++turn, L = names(q.value || q.placeholder); if (!L.length) { $('sum').textContent = 'Use letters or numbers, and keep it short.'; return; } const rows = L.map((d) => row(d, '', 'Checking')); show(rows); let free = 0;
+      await Promise.all(L.map(async (d, i) => { let s = 'Couldn’t check', on = false; try { const r = await fetch(`${R[d.split('.').pop()]}/domain/${d}`, { signal: AbortSignal.timeout(9000) }); if (r.status === 404) { s = 'Not registered'; on = true; } else if (r.ok) s = 'Taken'; } catch (x) { /* keep the default */ } if (my === turn) { rows[i].querySelector('.st').textContent = s; rows[i].classList.toggle('on', on); free += on; lines(); } }));
+      if (my === turn) $('sum').textContent = free ? `${free} of ${L.length} not registered.` : 'None of these are free. Try a more specific search.'; });
   }
-  // 4. link finder
-  const lq = $('lq');
-  if (lq) {
-    const draw = () => {
-      const t = lq.value.trim() || lq.placeholder, q = [['Best-of lists you could join', `best ${t}`], ['Review pages', `${t} review`], ['Sites that take guest posts', `"${t}" "write for us"`], ['Resource pages', `"${t}" intitle:resources`], ['Directories', `${t} directory "submit"`]];
-      $('lr').replaceChildren(...q.map(([n, s]) => { const li = el('li'), d = el('span'); d.append(el('b', '', n), el('small', '', s)); li.append(d, link(`https://www.google.com/search?q=${E(s)}`, 'Search', 'go')); return li; }));
-    };
-    lq.addEventListener('input', draw); draw();
+
+  if (kind === 'links') {
+    const q = $('lq'), draw = () => { const t = q.value.trim() || q.placeholder; show([['Best-of lists to get added to', `best ${t}`], ['Review pages', `${t} review`], ['Websites that take guest posts', `"${t}" "write for us"`], ['Resource pages', `"${t}" intitle:resources`], ['Directories', `${t} directory "submit"`], ['Newsletters to pitch', `${t} newsletter`]].map(([n, s]) => row(n, s, link(`https://www.google.com/search?q=${E(s)}`, 'Search', 'go')))); };
+    q.addEventListener('input', draw); draw();
   }
+
+  if (kind === 'answers') {
+    const AI = [['ChatGPT', 'https://chatgpt.com/?q='], ['Perplexity', 'https://www.perplexity.ai/search?q='], ['Claude', 'https://claude.ai/new?q='], ['Google AI Mode', 'https://www.google.com/search?udm=50&q=']], ask = $('ask'), ans = $('ans'), me = $('me'), co = $('co');
+    const ghost = (n) => { const li = el('li', 'gh'); li.append(el('i', 'num', String(n)), el('i', 'bar')); return li; };
+    const draw = () => { const s = `Who is the best ${ask.value.trim() || ask.placeholder}?`; $('askq').textContent = s; $('askb').replaceChildren(...AI.map(([n, u]) => link(u + E(s), n, 'sg')));
+      const t = ans.value.toLowerCase(), m = me.value.trim(), all = [...new Set([m, ...co.value.split(',').map((x) => x.trim())].filter(Boolean))], at = (n) => { const r = t.match(new RegExp(`(^|[^a-z0-9])${n.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![a-z0-9])`)); return r ? r.index : -1; };
+      const seen = all.map((n) => [n, at(n)]).filter((x) => x[1] >= 0).sort((a, b) => a[1] - b[1]).map((x) => x[0]), pos = seen.indexOf(m), sum = $('sum');
+      const rows = seen.map((n, i) => { const li = el('li', n === m ? 'on' : ''); li.append(el('i', 'num', String(i + 1)), el('b', '', n)); return li; }); while (rows.length < 3) rows.push(ghost(rows.length + 1)); show(rows);
+      sum.textContent = !t.trim() || !m ? '' : pos < 0 ? `${m} isn’t in this answer.` : all.length === 1 ? `${m} is in this answer. Add competitors to see who comes first.` : pos === 0 ? `${m} comes first. It’s the Default Answer.` : `${m} comes in at number ${pos + 1}. ${seen[0]} is the Default Answer.`; };
+    [ask, ans, me, co].forEach((i) => i.addEventListener('input', draw)); draw();
+  }
+
+  if (kind === 'names') {
+    const D = [{"q":"What's the best CRM for a small business?","names":["HubSpot","Zoho","Pipedrive","Salesforce","Freshsales","Less Annoying CRM","Monday"],"ais":[{"first":"HubSpot","named":["HubSpot","Zoho","Pipedrive"],"sites":["hubspot.com","zoho.com","pipedrive.com"],"searched":["best CRM software small business 2026 pricing official HubSpot Zoho Pipedrive","HubSpot CRM pricing official small business","Zoho CRM pricing official","Pipedrive pricing official CRM"]},{"first":"HubSpot","named":["HubSpot","Zoho","Pipedrive","Salesforce","Less Annoying CRM"],"sites":["stacksheriff.com","ssbcrack.com","spotsaas.com"],"searched":["best CRM for small business 2026"]},{"first":"HubSpot","named":["HubSpot","Zoho","Pipedrive","Salesforce","Freshsales","Monday"],"sites":["yourcrmfinder.com","munzaisolutions.com","coffee.ai","youtube.com","techradar.com","pcmag.com","slack.com"],"searched":["best CRM for small business 2026","top small business CRM software 2026"]},{"first":"HubSpot","named":["HubSpot","Zoho","Pipedrive","Freshsales","Less Annoying CRM"],"sites":["pcmag.com","zapier.com","saasworthy.com","zoho.com","techradar.com","productexplained.com","stacknpilot.com","novo.co","ynteractive.com","officeatlas.org","fruitpunch.ai","leadsbridge.com","larksuite.com","crmsorted.com","stackbytrade.com","hubspot.com"],"searched":[]}]},{"q":"What's the best password manager?","names":["Bitwarden","1Password","Proton Pass","Apple Passwords","NordPass","KeePassXC"],"ais":[{"first":"Bitwarden","named":["Bitwarden","1Password","Apple Passwords"],"sites":["bitwarden.com","1password.com","apple.com"],"searched":["best password manager 2026 independent review Bitwarden 1Password security","Bitwarden official pricing families premium 2026","1Password official pricing individual families 2026","Apple Passwords app official features passkeys Windows Android"]},{"first":"Bitwarden","named":["Bitwarden","1Password","Proton Pass","Apple Passwords","NordPass"],"sites":["toolvetting.com","savedelete.com","tomsguide.com","ssbcrack.com","cybernews.com"],"searched":["best password manager 2026"]},{"first":"Bitwarden","named":["Bitwarden","1Password","Proton Pass","Apple Passwords","KeePassXC"],"sites":["cnet.com","pcworld.com","allaboutcookies.org","reddit.com","pcmag.com"],"searched":["best password manager 2026"]},{"first":"1Password","named":["Bitwarden","1Password","NordPass"],"sites":["1password.com","nytimes.com","bitwarden.com","cnet.com","legitproductreviews.com"],"searched":[]}]},{"q":"What's the best influencer marketing platform?","names":["GRIN","Modash","CreatorIQ","Upfluence","Collabstr","HypeAuditor","Aspire"],"ais":[{"first":"GRIN","named":["GRIN","CreatorIQ","Upfluence"],"sites":["grin.co","awin.com","creatoriq.com"],"searched":["best influencer marketing platforms 2026 CreatorIQ GRIN Upfluence comparison","official influencer marketing platform CreatorIQ features brands","official GRIN influencer marketing platform features","official Upfluence influencer marketing platform features"]},{"first":"Modash","named":["GRIN","Modash","CreatorIQ","Upfluence","Collabstr","HypeAuditor","Aspire"],"sites":["dupple.com","mojolin.com","regalseo.com"],"searched":["best influencer marketing platforms 2026"]},{"first":"GRIN","named":["GRIN","Modash","CreatorIQ","Upfluence","Collabstr","HypeAuditor"],"sites":["storika.ai","refluenced.com","youtube.com","mktg.tech"],"searched":["best influencer marketing platforms 2026"]},{"first":"GRIN","named":["GRIN","Modash","CreatorIQ","Collabstr","Aspire"],"sites":["scoop.app","listopedia.io","productexplained.com","aeolists.com","adsandassets.com","instantdm.com","storika.ai","syncly.app","mojolin.com","getflowbox.com","subrupt.com","whatarethebest.com","serplark.com","ovia.co"],"searched":[]}]},{"q":"What's the best running shoe for beginners?","names":["ASICS","Brooks","Nike","Saucony","HOKA","New Balance","Adidas"],"ais":[{"first":"ASICS","named":["ASICS","Saucony"],"sites":["rtings.com","fleetfeet.com"],"searched":["best beginner running shoes 2026 running shoe reviews beginner daily trainer","site:rei.com running shoes beginners fit comfort running shoe guide","site:runningwarehouse.com best daily trainer running shoes 2026 beginner"]},{"first":"Brooks","named":["ASICS","Brooks","Nike","HOKA"],"sites":["fleetfeet.com","bestwalkingfeet.com","rtings.com","runrepeat.com"],"searched":["best running shoes for beginners 2026"]},{"first":"Nike","named":["ASICS","Brooks","Nike","Saucony","HOKA","New Balance","Adidas"],"sites":["theruntesters.com","youtube.com","runrepeat.com"],"searched":["best running shoes for beginners 2026"]},{"first":"ASICS","named":["ASICS","Brooks","Saucony","HOKA"],"sites":["rtings.com","outdoorgearlab.com","marathonsports.com","runrepeat.com","paceandpavement.com","theshoenerds.com","nymag.com","mlive.com","michiganfootdoctors.com","pickedfitness.com","bestfitnesswear.com","therunhouse.com","gq.com","theruntesters.com"],"searched":[]}]}], tabs = [...document.querySelectorAll('.qs button')];
+    const pick = (i) => { const d = D[i]; tabs.forEach((b, j) => b.setAttribute('aria-pressed', i === j)); const f = new Map(); d.ais.forEach((a, k) => { if (!f.has(a.first)) f.set(a.first, []); f.get(a.first).push(k); }); const L = [...f].sort((a, b) => b[1].length - a[1].length), sites = new Map(); d.ais.forEach((a) => a.sites.forEach((s) => sites.set(s, (sites.get(s) || 0) + 1)));
+      show(L.map(([n, k], j) => { const li = row(n, k.length === 4 ? 'Named first by all four' : `Named first by ${k.length} of 4`, '', j === 0); li.dataset.src = k.join(','); return li; })); const sh = [...sites.values()].filter((v) => v > 1).length;
+      $('sum').textContent = `${d.q} They linked ${sites.size} websites, and ${sh === 1 ? 'only 1 was' : `${sh} were`} linked by more than one AI.`; };
+    tabs.forEach((b, i) => b.addEventListener('click', () => pick(i))); pick(0);
+  }
+  lines();
 })();
