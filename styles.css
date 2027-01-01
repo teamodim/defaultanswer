@@ -73,3 +73,7 @@ html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}body{margin:0;backgrou
 .as{flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:0;margin-top:clamp(26px,2.8vw,38px);padding:20px 0;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}.as>div{display:flex;align-items:center;gap:32px}.as>div:first-child{flex:1}.as>div:first-child>div{flex:1;justify-content:space-between;gap:20px;flex-wrap:nowrap;padding-right:44px}.as>div+div{border-left:1px solid var(--ln);padding-left:44px}.p .as p{margin:0;font-size:15px;font-weight:400;color:var(--soft);white-space:nowrap}.wn{margin-top:clamp(26px,2.8vw,38px)}
 @media (max-width:1000px){.as{display:block}.as>div{flex-wrap:wrap;gap:12px 28px}.as>div:first-child>div{justify-content:flex-start;gap:16px 26px;padding:0;flex-wrap:wrap}.as>div+div{border:0;padding:16px 0 0}}@media (max-width:760px){.as>div:first-child p{flex:1 1 100%}}
 .as>div:first-child>div{padding-right:0}
+
+@media (min-width:1001px){.as>div:first-child>div{padding-right:34px}.as>div+div{padding-left:34px;gap:24px}.as>div:first-child{gap:26px}}
+.p .wn h2 b{font-weight:600;color:#0B7A53}
+.p .src{margin-top:12px;font-size:14px;color:var(--soft)}.src a{color:var(--ink);font-weight:500}.src a:hover{color:#0B7A53}
