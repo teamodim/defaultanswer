@@ -10,7 +10,7 @@
     const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.setAttribute('aria-hidden', 'true');
     const from = [...fan.querySelectorAll('[data-from]')].map((n) => { const r = n.getBoundingClientRect(); return r.top + r.height / 2 - b.top; }), rows = [...out.children];
     rows.forEach((r) => { const q = r.getBoundingClientRect(), y = q.top + q.height / 2 - b.top, src = r.dataset.src ? r.dataset.src.split(',').map(Number) : [0];
-      src.forEach((k) => { const a = from[k]; if (a == null) return; const p = document.createElementNS(NS, 'path'), on = r.classList.contains('on'); p.setAttribute('d', `M0 ${a}C${W * .55} ${a} ${W * .45} ${y} ${W} ${y}`); p.setAttribute('fill', 'none'); p.setAttribute('stroke', on ? '#5FD3A4' : '#86A799'); p.setAttribute('stroke-width', on ? 2.6 : 1.7); s.append(p); }); });
+      src.forEach((k) => { const a = from[k]; if (a == null) return; const p = document.createElementNS(NS, 'path'), on = r.classList.contains('on'); p.setAttribute('d', `M0 ${a}C${W * .55} ${a} ${W * .45} ${y} ${W} ${y}`); p.setAttribute('fill', 'none'); p.setAttribute('stroke', on ? '#0E9466' : '#A9BDB2'); p.setAttribute('stroke-width', on ? 1.7 : 1); s.append(p); }); });
     mid.append(s);
   }
   const show = (rows) => { out.replaceChildren(...rows); lines(); };
