@@ -230,3 +230,10 @@ html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}body{margin:0;backgrou
 @media (prefers-reduced-motion:reduce){.sl9>article{transition:none!important}.tb9 .run::after{animation:none}}@media (max-width:760px){.tb9 b{font-size:22px}.tb9 small{font-size:12.5px}.dl9 div{grid-template-columns:96px minmax(0,1fr)}}
 .p .tb9 button{opacity:.62}@media (max-width:760px){.dl9 small{margin-left:0}}
 .p .tb9 [aria-selected=true]{opacity:1}
+
+/* line under the tracker, then one box */
+.p .wn .pfs{padding-bottom:15px;border-bottom:1px solid #A9BDB2}.cx9{margin-top:16px;background:#F4F8F5;border:1px solid #BFCFC6;border-radius:20px;overflow:hidden}.cx9 .tb9{margin:0;gap:0;background:#EAF1ED;border-bottom:1px solid #CBD8D0}.p .cx9 .tb9 button{padding:12px 16px 13px}.cx9 .tb9 button+button{border-left:1px solid #CBD8D0}.p .cx9 .tb9 [aria-selected=true]{background:#F4F8F5}.cx9 .tb9 button::before{display:none}.cx9 .tb9 button::after{bottom:-1px;border-radius:0}
+.cx9 .bx3{margin:0;padding:16px 16px 15px}.cx9 .ai9{box-shadow:0 1px 2px rgba(15,47,38,.05),0 6px 18px -10px rgba(15,47,38,.18)}.p .cx9 .av9{margin-top:15px}.cx9 .dl9 div{grid-template-columns:90px minmax(0,1fr);gap:8px}.p .tb9 button:focus-visible{outline-offset:-3px}
+@media (min-width:900px){.sb .cx9{flex:1}.p .cx9 .dl9 small{margin-left:3px;letter-spacing:-.015em}}@media (max-width:760px){.cx9{margin-top:14px;border-radius:17px}.p .cx9 .tb9 button{padding:11px 13px 12px}.cx9 .bx3{padding:13px}}
+.cx9 .tb9 small{white-space:nowrap;font-size:12.5px;letter-spacing:-.02em}.cx9 .tb9 b{font-size:23px}.p .cx9 .tb9 button{padding-left:14px;padding-right:10px;gap:0 5px}.p .cx9 .an9{font-size:13.5px;letter-spacing:-.015em}@media (min-width:900px){.p .sb .cx9 .me9{font-size:12.6px;letter-spacing:-.02em;padding:7px 11px;text-wrap:pretty}}
+@media (max-width:760px){.cx9 .tb9 b{font-size:20px}.cx9 .tb9 small{font-size:12px}.p .cx9 .tb9 button{padding-left:12px;padding-right:6px;gap:0 4px}.p .cx9 .av9{letter-spacing:-.02em}}
