@@ -148,3 +148,16 @@ html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}body{margin:0;backgrou
 .hw+.wn{margin-top:64px}
 @media (max-width:760px){.hw{margin-top:32px}.p .hw h2{font-size:22px}.p .hwl{margin-top:22px;font-size:13.5px}.hs{grid-template-columns:minmax(0,1fr);gap:16px 0;margin-top:8px!important}.hs::before,.hs .pg{top:34px;left:5px;width:1px;height:auto}.hs::before{bottom:34px;right:auto}.hs .pg{width:2px;left:4.5px;height:calc((100% - 68px)*var(--n)/3);transition:height .7s cubic-bezier(.6,0,.2,1)}.hs.flat .pg{width:2px;height:calc(100% - 68px)}.hs .hp1{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:center;padding-left:26px;min-height:68px}.hs .hp1::before{top:50%;margin-top:-5.5px}.hv{height:66px}.hv svg{height:66px;margin:0}.hp1>div+div{padding:0}.p .hs h3{font-size:15px}.p .hs h3+p{font-size:13px;line-height:1.4}.hw+.wn{margin-top:40px}}
 .hv svg{overflow:visible}.p .hwl{margin-top:22px}@media (min-width:761px){.hv svg{margin-left:-4px}.p .hw h2{font-size:24px;letter-spacing:-.04em}.hw{margin-top:46px}}@media (max-width:760px){.p .hw h2{font-size:19px;line-height:1.3}.p .hwl{margin-top:16px}}
+
+/* top line: named sources join one by one */
+.tl9{margin-top:26px}.tl9 svg{display:block;width:100%;height:auto;overflow:visible;font-family:inherit;letter-spacing:-.02em}.tl9 .t9m{display:none}
+.pu{stroke-dasharray:3 200;stroke-dashoffset:3;opacity:0;animation:pu 2.5s calc(var(--i)*.42s) infinite cubic-bezier(.45,0,.55,1)}.pe{transform-box:fill-box;transform-origin:center;animation:pe 2.5s 1.6s infinite}
+@keyframes pu{0%{stroke-dashoffset:3;opacity:0}10%{opacity:1}70%{opacity:1}80%,100%{stroke-dashoffset:-97;opacity:0}}@keyframes pe{0%,40%,100%{transform:none}18%{transform:scale(1.22)}}
+@media (min-width:761px){.p .hm{padding-top:52px}}
+@media (max-width:760px){.tl9{margin-top:18px}.tl9 .t9d{display:none}.tl9 .t9m{display:block;max-width:480px}.p .hm{padding-top:30px}}
+@media (prefers-reduced-motion:reduce){.pu,.pe{animation:none}}
+
+/* skills and portfolio */
+.gp{margin-top:60px}.p .gp h2{font-size:24px;line-height:1.25;letter-spacing:-.04em;font-weight:500}.p .gp .ln1{margin-top:16px!important}.ln1 div{grid-template-columns:170px minmax(0,1fr)}
+@media (max-width:760px){.gp{margin-top:36px}.p .gp h2{font-size:19px}.p .gp .ln1{margin-top:10px!important}.ln1 div{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:761px){.ln1 div{padding:14px 0}.p .ln1 dd{font-size:16px}.p .gp h2{font-size:22px}.gp{margin-top:50px}.gp+.gp{margin-top:44px}}
