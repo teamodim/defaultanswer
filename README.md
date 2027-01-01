@@ -1,8 +1,9 @@
 # defaultanswer.com
 
-Static site. No build step: GitHub Pages serves these files as they are.
+Static website for DEFAULTANSWER.COM. Plain HTML, CSS and JavaScript, hosted on GitHub Pages from the `main` branch.
 
 - `index.html`: homepage
-- `ai-answers/`: which brands four AI models recommend (saved answers)
-- `methodology/`: how AI decides what to recommend
-- `home.js` and `ai-answers.js` hold the saved numbers
+- `results/`: traffic results
+- `tools/`: free SEO tools
+- `ai-answers/`: which brands AI names first
+- `methodology/`: how it works
