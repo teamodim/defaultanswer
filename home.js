@@ -90,3 +90,12 @@ function film(box) {
   go(0); S.forEach((s, k) => s.addEventListener('click', () => { go(k); start(); }));
   if (window.IntersectionObserver) new IntersectionObserver((e) => { if (e[0].isIntersecting) { go(0); start(); } else stop(); }, { threshold: .3 }).observe(box); else start();
 })();
+
+// my websites: one at a time, moves on its own until someone picks
+(function () {
+  const v = document.getElementById('pv'); if (!v) return; const T = [...document.querySelectorAll('.tb9 button')], A = [...v.children], tb = T[0].parentElement, still = window.matchMedia('(prefers-reduced-motion:reduce)').matches; let i = 0, tm = 0, auto = !still, x0 = null, seen = false;
+  const go = (n) => { i = (n + A.length) % A.length; A.forEach((a, k) => { a.classList.toggle('on', k === i); a.inert = k !== i; }); T.forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; b.classList.remove('run'); }); if (auto && seen) { void T[i].offsetWidth; T[i].classList.add('run'); } }, play = () => { clearTimeout(tm); if (auto && seen) tm = setTimeout(() => { go(i + 1); play(); }, 7000); }, pick = (n) => { auto = false; clearTimeout(tm); go(n); };
+  v.classList.add('sl9'); go(0); T.forEach((b, k) => { b.addEventListener('click', () => pick(k)); b.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { pick(i + 1); T[i].focus(); } }); });
+  v.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true }); v.addEventListener('touchend', (e) => { const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 45) pick(i + 1); });
+  if (window.IntersectionObserver) new IntersectionObserver((e) => { seen = e[0].isIntersecting; if (auto) { go(i); play(); } }, { threshold: .35 }).observe(v);
+})();
