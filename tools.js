@@ -1,7 +1,7 @@
 (function () {
   const $ = (id) => document.getElementById(id), E = encodeURIComponent;
   const el = (t, c, s) => { const e = document.createElement(t); if (c) e.className = c; if (s) e.textContent = s; return e; };
-  const link = (u, s, c) => { const a = el('a', c, s); a.href = u; a.target = '_blank'; a.rel = 'noopener'; return a; };
+  const link = (u, s, c) => { const a = el('a', c, s); a.href = u; a.target = '_blank'; a.rel = 'nofollow noopener'; return a; };
   const AI = [['ChatGPT', 'https://chatgpt.com/?q='], ['Perplexity', 'https://www.perplexity.ai/search?q='], ['Claude', 'https://claude.ai/new?q='], ['Google AI Mode', 'https://www.google.com/search?udm=50&q=']];
   // 1. ask the AIs
   const ask = $('ask');
