@@ -206,3 +206,6 @@ html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}body{margin:0;backgrou
 @media (max-width:760px){.bx3{gap:26px;margin-top:14px}.p .an9{font-size:13.5px}}
 
 @media (min-width:900px){.bx3{gap:26px}.sb .hs .hp1{grid-template-columns:142px minmax(0,1fr);gap:16px;padding-left:26px}.sb .hv,.sb .hv svg{height:106px}.p .sb .hs h3{font-size:16.5px}.p .sb .hs h3+p{font-size:14px;line-height:1.5;text-wrap:balance}.p .sb .me9{max-width:88%}}
+
+/* film */
+.flm{position:relative;overflow:hidden;background:#0D261F;margin-top:10px}.flm canvas{display:block;width:100%;height:376px}@media (min-width:761px){.p .flm+.hm{padding-top:46px}}@media (max-width:760px){.flm{margin-top:12px}.flm canvas{height:420px}}
