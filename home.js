@@ -104,7 +104,7 @@ function film(box) {
   const root = document.getElementById('pf9'); if (!root) return;
   const E = [...root.querySelectorAll('.sw8')], A = 'abcdefghijklmnopqrstuvwxyz', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const btn = document.getElementById('ub8'), form = document.getElementById('uf8'), inp = document.getElementById('up8'), msg = document.getElementById('um8'), ask = msg.innerHTML;
-  const first = E.map((e) => e.textContent), run = E.map(() => 0); let open = false, seen = true, timer = 0, turn = 0;
+  const first = E.map((e) => e.textContent), run = E.map(() => 0), now = first.slice(); let open = false, seen = true, timer = 0, turn = 0;
   const to = (i, word, ms) => {
     const e = E[i], from = e.textContent, id = ++run[i], t0 = performance.now(), n = Math.max(from.length, word.length); let last = 0;
     if (still) { e.textContent = word; return; }
@@ -116,7 +116,7 @@ function film(box) {
       requestAnimationFrame(f);
     }; requestAnimationFrame(f);
   };
-  const tick = () => { if (open || !seen || document.hidden) return; const i = turn++ % E.length, used = E.map((e) => e.textContent); let w; do w = W[Math.random() * W.length | 0]; while (used.includes(w)); to(i, w, 900); };
+  const tick = () => { if (open || !seen || document.hidden) return; const i = turn++ % E.length, used = now.slice(); let w; do w = W[Math.random() * W.length | 0]; while (used.includes(w)); now[i] = w; to(i, w, 900); };
   const start = () => { clearInterval(timer); if (!still) timer = setInterval(tick, 550); };
   if ('IntersectionObserver' in window) new IntersectionObserver((r) => { seen = r[0].isIntersecting; }).observe(root);
   const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -128,7 +128,7 @@ function film(box) {
   const panel = (v) => { form.hidden = !v; btn.setAttribute('aria-expanded', v); };
   const label = (i, s) => { E[i].previousElementSibling.textContent = s; };
   const show = (N) => { open = true; clearInterval(timer); root.classList.add('op8'); panel(false); btn.querySelector('span').textContent = 'Lock'; E.forEach((e, i) => { label(i, N[i]); setTimeout(() => { if (open) to(i, N[i], 900); }, i * 90); }); };
-  const hide = () => { open = false; root.classList.remove('op8'); btn.querySelector('span').textContent = 'Unlock'; E.forEach((e, i) => { label(i, 'Locked website'); to(i, first[i], 700); }); setTimeout(start, 900); };
+  const hide = () => { open = false; first.forEach((w, i) => { now[i] = w; }); root.classList.remove('op8'); btn.querySelector('span').textContent = 'Unlock'; E.forEach((e, i) => { label(i, 'Locked website'); to(i, first[i], 700); }); setTimeout(start, 900); };
   btn.addEventListener('click', () => { if (open) { hide(); return; } panel(form.hidden); if (!form.hidden) { msg.innerHTML = ask; inp.focus(); } });
   form.addEventListener('submit', async (e) => {
     e.preventDefault(); const go = form.querySelector('button'); if (go.disabled) return; go.disabled = true; msg.textContent = 'Checking…';
