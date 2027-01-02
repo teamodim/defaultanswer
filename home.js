@@ -126,7 +126,7 @@ function film(box) {
     return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(L.v) }, k, bytes(L.c))));
   };
   // the strip: noise everywhere, typed letters light up but stay scrambled
-  const strip = form.querySelector('.st8'), on = strip.querySelector('b'), off = strip.querySelector('em'), G = A + '0123456789', rnd = (n) => { let s = ''; while (n-- > 0) s += G[Math.random() * G.length | 0]; return s; };
+  const strip = form.querySelector('.sx8'), on = strip.querySelector('b'), off = strip.querySelector('em'), G = A + '0123456789', rnd = (n) => { let s = ''; while (n-- > 0) s += G[Math.random() * G.length | 0]; return s; };
   let mode = 'type', word = '', t1 = 0, loop = 0, old = 0;
   const room = () => Math.max(8, Math.floor((strip.clientWidth - 30) / (parseFloat(getComputedStyle(on).fontSize) * .602)));
   const draw = (t) => {
