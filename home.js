@@ -100,78 +100,44 @@ function film(box) {
   if (window.IntersectionObserver) new IntersectionObserver((e) => { seen = e[0].isIntersecting; if (auto) { go(i); play(); } }, { threshold: .35 }).observe(v);
 })();
 (function () {
-  const L = {"n":600000,"s":"D9VhYKMLrdfrzQFE3udRfw==","v":"i6TyEzgBIXmU3Cvl","c":"4CLxRdncRWUYzXYIbDkzoPLFl3KEk6xtf7bm6Ict+C4PiHrbK129G4QOx5sQezwgt36dYSkq26N0QFdj50eUhwNety8WePaeP7RLS2s4HjsVFpEc/9YLfqiiJe//Qm7SiaxhEeiT2lTFqLMBwZWEkUMDjMybTSjH+jlzYJKT9/+ZV7cdrbCSSJN9xiE30j4Z0lxDcqNO/YbRYFHoClDSCpYQzWCdK91lkw6OX+RUF+w5F7IRP4dICEUlXG9TVHX3V59yRXZjSDTjFVX+IilpSqmvJe3rkRQatXKPOQpY8vYZdMnkZieWW8fz3BaGYPuJMt+VMR5/iExT5lXAKFDxtm/O8qjh1CPW1/C314OD7Rc="}, W = 'quiet harbour,paper lantern,seven rivers,small orbit,northern maple,copper field,velvet window,silent engine,winter garden,hollow bridge,amber kettle,slow thunder,distant piano,marble river,hidden orchard,gentle comet,wooden planet,salt meadow,early signal,crooked ladder,linen sky,borrowed moon,silver pocket,open valley'.split(',');
-  const root = document.getElementById('pf9'); if (!root) return;
-  const E = [...root.querySelectorAll('.sw8')], A = 'abcdefghijklmnopqrstuvwxyz', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const btn = document.getElementById('ub8'), form = document.getElementById('uf8'), inp = document.getElementById('up8'), msg = document.getElementById('um8'), ask = msg.innerHTML;
-  const stage = document.getElementById('ob8'), orb = stage.querySelector('.or8'), lock = document.getElementById('lb8'), first = E.map((e) => e.textContent), run = new Map(); let open = false, seen = true;
-  const to = (e, word, ms) => {
-    const from = e.textContent, id = (run.get(e) || 0) + 1, t0 = performance.now(), n = Math.max(from.length, word.length); let last = 0; run.set(e, id);
-    if (still) { e.textContent = word; return; }
-    const f = (t) => {
-      if (id !== run.get(e)) return; const p = Math.min(1, (t - t0) / ms);
-      if (p === 1) { e.textContent = word; return; }
-      if (t - last > 55) { last = t; let s = ''; const len = Math.round(from.length + (word.length - from.length) * p);
-        for (let k = 0; k < len; k++) { const c = word[k] || ''; s += p > .25 + .7 * k / n ? c : c === ' ' ? ' ' : A[Math.random() * 26 | 0]; } e.textContent = s; }
-      requestAnimationFrame(f);
-    }; requestAnimationFrame(f);
-  };
-  // the orbit: six words circle the lock and turn into new ones behind it, loose letters circle the other way
-  const mk = (c, s) => { const e = document.createElement('span'); e.className = c; e.textContent = s; orb.appendChild(e); return e; };
-  const O = first.map((w, i) => ({ e: mk('ow8', w), w, a: i * Math.PI / 3, back: false })), P = [...'answerdefault'].map((c, i) => ({ e: mk('oc8', c), a: i * Math.PI * 2 / 13 }));
-  let sz = [0, 0], spd = .36, want = .36, size = 1, wantSize = 1, tp = 0, orbit = 0;
-  const fresh = () => { let w; do w = W[Math.random() * W.length | 0]; while (O.some((o) => o.w === w)); return w; };
-  const place = (o, rx, ry, dir, bob) => {
-    const c = Math.cos(o.a), s = Math.sin(o.a), d = (s + 1) / 2, x = sz[0] / 2 + c * rx * size, y = sz[1] / 2 + (s * ry - c * 15 * dir + bob) * size;
-    o.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) scale(${((.74 + .3 * d) * (.4 + .6 * size)).toFixed(3)})`; o.e.style.opacity = ((.26 + .74 * d) * Math.min(1, size * 1.6)).toFixed(2); return d;
-  };
-  const lay = (t) => {
-    O.forEach((o, i) => { const d = place(o, sz[0] / 2 - 60, sz[1] * .3, 1, Math.sin(t / 900 + i * 1.7) * 3); if (d < .12 && !o.back && !open) { o.back = true; o.w = fresh(); to(o.e, o.w, 900); } else if (d > .4) o.back = false; });
-    P.forEach((o, i) => place(o, sz[0] / 2 - 22, sz[1] * .41, -1, Math.sin(t / 700 + i) * 4));
-  };
-  const turn = (t) => {
-    const dt = Math.min(.05, (t - tp) / 1000); tp = t; if (!seen || document.hidden || (open && size < .02)) { orbit = 0; return; }
-    spd += (want - spd) * Math.min(1, dt * 3.2); size += (wantSize - size) * Math.min(1, dt * 4.5);
-    O.forEach((o) => { o.a += spd * dt; }); P.forEach((o) => { o.a -= spd * .6 * dt; }); lay(t); orbit = requestAnimationFrame(turn);
-  };
-  const start = () => { if (still) { size = wantSize; lay(0); } else if (!orbit) { tp = performance.now(); orbit = requestAnimationFrame(turn); } };
-  const fit = () => { if (stage.clientWidth && stage.clientHeight > 100) sz = [stage.clientWidth, stage.clientHeight]; if (still) lay(0); };
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) start(); }); window.addEventListener('resize', fit); fit();
-  if ('IntersectionObserver' in window) new IntersectionObserver((r) => { seen = r[0].isIntersecting; if (seen) start(); }).observe(root);
+  const L = {"n":600000,"s":"D9VhYKMLrdfrzQFE3udRfw==","v":"i6TyEzgBIXmU3Cvl","c":"4CLxRdncRWUYzXYIbDkzoPLFl3KEk6xtf7bm6Ict+C4PiHrbK129G4QOx5sQezwgt36dYSkq26N0QFdj50eUhwNety8WePaeP7RLS2s4HjsVFpEc/9YLfqiiJe//Qm7SiaxhEeiT2lTFqLMBwZWEkUMDjMybTSjH+jlzYJKT9/+ZV7cdrbCSSJN9xiE30j4Z0lxDcqNO/YbRYFHoClDSCpYQzWCdK91lkw6OX+RUF+w5F7IRP4dICEUlXG9TVHX3V59yRXZjSDTjFVX+IilpSqmvJe3rkRQatXKPOQpY8vYZdMnkZieWW8fz3BaGYPuJMt+VMR5/iExT5lXAKFDxtm/O8qjh1CPW1/C314OD7Rc="}, box = document.querySelector('.tm9'); if (!box) return;
+  const WORDS = 'default answer first ranked named cited linked searched mentioned bought built sold trusted picked'.split(' '), G = 'abcdefghijklmnopqrstuvwxyz0123456789+/=#$%&*', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pick = (a) => a[Math.random() * a.length | 0], rnd = (n) => { let s = ''; while (n-- > 0) s += pick(G); return s; };
+  const form = box.querySelector('form'), inp = form.querySelector('input'), go = form.querySelector('button'), ty = box.querySelector('.tm9t'), msg = box.querySelector('.tm9m'), ask = msg.innerHTML, link = ask.slice(ask.indexOf('<a'));
+  let state = '', names = null, t0 = 0, kick = 0, busy = false, seen = true, last = 0, tick = 0, raf = 0;
+  // what runs past is the real encrypted text, with a few words left readable in it
+  const line = (n) => { let s = ''; while (s.length < n) { for (let i = 5 + Math.random() * 9 | 0; i > 0; i--) s += pick(L.c); s += ' ' + pick(WORDS) + ' '; } return s.slice(0, n); };
+  const R = [...box.querySelectorAll('dt b')].map((e, i) => ({ e, s: line(160), o: Math.random() * 60, v: (i % 2 ? -1 : 1) * (5 + Math.random() * 5) }));
   const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
   const read = async (p) => {
     const k0 = await crypto.subtle.importKey('raw', new TextEncoder().encode(p), 'PBKDF2', false, ['deriveKey']);
     const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: bytes(L.s), iterations: L.n, hash: 'SHA-256' }, k0, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
     return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(L.v) }, k, bytes(L.c))));
   };
-  // the strip: noise everywhere, typed letters light up but stay scrambled
-  const strip = form.querySelector('.sx8'), on = strip.querySelector('b'), off = strip.querySelector('em'), G = A + '0123456789', rnd = (n) => { let s = ''; while (n-- > 0) s += G[Math.random() * G.length | 0]; return s; };
-  let mode = 'type', word = '', t1 = 0, loop = 0, old = 0;
-  const room = () => Math.max(8, Math.floor((strip.clientWidth - 30) / (parseFloat(getComputedStyle(on).fontSize) * .602)));
-  const draw = (t) => {
-    const n = room(), c = Math.min(inp.value.length, n - 1);
-    if (mode === 'say') { const p = still ? 1 : Math.min(1, (t - t1) / 420), k = Math.round(word.length * p); on.textContent = word.slice(0, k) + rnd(word.length - k); off.textContent = rnd(Math.round((n - word.length - 1) * (1 - p))); return; }
-    if (still) { on.textContent = '•'.repeat(c); off.textContent = ''; return; }
-    on.textContent = rnd(mode === 'check' ? n - 1 : c); off.textContent = mode === 'check' ? '' : rnd(n - c - 1);
-  };
-  const spin = (t) => { if (form.hidden) { loop = 0; return; } if (t - old > (mode === 'type' ? 85 : 40)) { old = t; draw(t); } loop = requestAnimationFrame(spin); };
-  const say = (w, m) => { word = w; mode = 'say'; t1 = performance.now(); strip.dataset.m = m; };
-  const typing = () => { mode = 'type'; strip.dataset.m = ''; };
-  const wait = (ms) => new Promise((f) => setTimeout(f, still ? 0 : ms));
-  const panel = (v) => { form.hidden = !v; btn.setAttribute('aria-expanded', v); stage.classList.toggle('ty8', v); want = .36; if (v) { typing(); draw(0); if (!loop) loop = requestAnimationFrame(spin); } };
-  const label = (i, s) => { E[i].previousElementSibling.textContent = s; };
-  const show = (N) => { open = true; stage.inert = true; root.classList.add('op8'); E.forEach((e, i) => { e.textContent = rnd(N[i].length); label(i, N[i]); setTimeout(() => { if (open) to(e, N[i], 1000); }, 250 + i * 110); }); setTimeout(() => { if (open) panel(false); }, 500); };
-  const hide = () => { open = false; stage.inert = false; root.classList.remove('op8'); panel(false); size = still ? 1 : 0; wantSize = 1; spd = 4; E.forEach((e, i) => { run.set(e, (run.get(e) || 0) + 1); e.textContent = first[i]; label(i, 'Locked website'); }); start(); };
-  btn.addEventListener('click', () => { panel(true); msg.innerHTML = ask; inp.focus({ preventScroll: true }); });
-  const close = () => { inp.value = ''; panel(false); btn.focus({ preventScroll: true }); };
-  document.getElementById('cx8').addEventListener('click', close); form.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-  lock.addEventListener('click', () => { hide(); btn.focus({ preventScroll: true }); });
-  inp.addEventListener('input', () => { typing(); spd = Math.min(3.4, spd + .9); });
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault(); const go = form.querySelector('[type=submit]'); if (go.disabled) return; go.disabled = true; msg.textContent = 'Checking…'; mode = 'check'; strip.dataset.m = ''; want = 7;
-    let N = null; const w0 = wait(650); try { N = await read(inp.value.trim().toLowerCase().replace(/[\s-]+/g, '')); } catch (x) {} await w0;
-    if (N) { say('unlocked', 'ok'); msg.textContent = 'Unlocked'; wantSize = 0; await wait(950); go.disabled = false; inp.value = ''; show(N); lock.focus({ preventScroll: true }); }
-    else { say('wrong password', 'no'); spd = -5; want = .36; msg.innerHTML = 'That password didn’t work. ' + ask.slice(ask.indexOf('<a')); inp.value = ''; go.disabled = false; inp.focus(); const w1 = word, t2 = t1; await wait(1500); if (mode === 'say' && word === w1 && t1 === t2) typing(); }
+  const label = () => R.forEach((r, i) => { r.e.previousElementSibling.textContent = names ? names[i] : 'Locked website'; });
+  const mask = () => { ty.textContent = still ? '*'.repeat(Math.min(20, inp.value.length)) : rnd(Math.min(20, inp.value.length)); };
+  const draw = (t, dt) => R.forEach((r, i) => {
+    if (names) { const q = still ? 1 : Math.max(0, Math.min(1, (t - t0 - i * 150) / 800)), w = names[i], c = Math.round(w.length * q), n = Math.floor(r.e.clientWidth / 7.8); r.e.textContent = w.slice(0, c) + rnd(Math.round((n - c) * (1 - q))); return; }
+    r.o = (r.o + r.v * dt * (1 + kick) + 160) % 160; r.e.textContent = (r.s + r.s).substr(r.o | 0, 90);
   });
-  start();
+  const loop = (t) => {
+    if (!seen || document.hidden || (names && t - t0 > 2200)) { raf = 0; return; } raf = requestAnimationFrame(loop); if (t - last < 32) return;
+    const dt = Math.min(.06, (t - last) / 1000); last = t; kick *= Math.pow(.25, dt); tick += dt; if (tick > .09) { tick = 0; if (!names && state !== 'no') mask(); } draw(t, dt);
+  };
+  const run = () => { if (still) draw(0, 0); else if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } };
+  const set = (s) => { state = s; box.classList.toggle('ok', s === 'ok'); box.classList.toggle('no', s === 'no'); };
+  box.addEventListener('click', (e) => { if (!names && !e.target.closest('a,button')) inp.focus({ preventScroll: true }); });
+  inp.addEventListener('input', () => { if (names) { inp.value = ''; return; } set(''); msg.innerHTML = ask; kick = Math.min(6, kick + 1.6); mask(); });
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault(); if (busy) return;
+    if (names) { names = null; label(); set(''); ty.textContent = ''; go.textContent = '[enter]'; msg.innerHTML = ask; kick = 5; run(); return; }
+    if (!inp.value) { inp.focus({ preventScroll: true }); return; }
+    busy = true; msg.textContent = 'checking...'; kick = 9; const w = new Promise((f) => setTimeout(f, still ? 0 : 750)); let N = null;
+    try { N = await read(inp.value.trim().toLowerCase().replace(/[\s-]+/g, '')); } catch (x) {} await w; busy = false; inp.value = '';
+    if (N) { names = N; t0 = performance.now(); label(); set('ok'); ty.textContent = 'ok'; go.textContent = '[lock]'; msg.textContent = 'unlocked'; run(); if (still) draw(0, 0); }
+    else { set('no'); ty.textContent = ''; msg.innerHTML = 'wrong password. ' + link; kick = -9; }
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) run(); });
+  if ('IntersectionObserver' in window) new IntersectionObserver((r) => { seen = r[0].isIntersecting; if (seen) run(); }).observe(box);
+  run();
 })();
