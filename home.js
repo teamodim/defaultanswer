@@ -104,21 +104,40 @@ function film(box) {
   const root = document.getElementById('pf9'); if (!root) return;
   const E = [...root.querySelectorAll('.sw8')], A = 'abcdefghijklmnopqrstuvwxyz', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const btn = document.getElementById('ub8'), form = document.getElementById('uf8'), inp = document.getElementById('up8'), msg = document.getElementById('um8'), ask = msg.innerHTML;
-  const first = E.map((e) => e.textContent), run = E.map(() => 0), now = first.slice(); let open = false, seen = true, timer = 0, turn = 0;
-  const to = (i, word, ms) => {
-    const e = E[i], from = e.textContent, id = ++run[i], t0 = performance.now(), n = Math.max(from.length, word.length); let last = 0;
+  const stage = document.getElementById('ob8'), orb = stage.querySelector('.or8'), lock = document.getElementById('lb8'), first = E.map((e) => e.textContent), run = new Map(); let open = false, seen = true;
+  const to = (e, word, ms) => {
+    const from = e.textContent, id = (run.get(e) || 0) + 1, t0 = performance.now(), n = Math.max(from.length, word.length); let last = 0; run.set(e, id);
     if (still) { e.textContent = word; return; }
     const f = (t) => {
-      if (id !== run[i]) return; const p = Math.min(1, (t - t0) / ms);
+      if (id !== run.get(e)) return; const p = Math.min(1, (t - t0) / ms);
       if (p === 1) { e.textContent = word; return; }
       if (t - last > 55) { last = t; let s = ''; const len = Math.round(from.length + (word.length - from.length) * p);
         for (let k = 0; k < len; k++) { const c = word[k] || ''; s += p > .25 + .7 * k / n ? c : c === ' ' ? ' ' : A[Math.random() * 26 | 0]; } e.textContent = s; }
       requestAnimationFrame(f);
     }; requestAnimationFrame(f);
   };
-  const tick = () => { if (open || !seen || document.hidden) return; const i = turn++ % E.length, used = now.slice(); let w; do w = W[Math.random() * W.length | 0]; while (used.includes(w)); now[i] = w; to(i, w, 900); };
-  const start = () => { clearInterval(timer); if (!still) timer = setInterval(tick, 550); };
-  if ('IntersectionObserver' in window) new IntersectionObserver((r) => { seen = r[0].isIntersecting; }).observe(root);
+  // the orbit: six words circle the lock and turn into new ones behind it, loose letters circle the other way
+  const mk = (c, s) => { const e = document.createElement('span'); e.className = c; e.textContent = s; orb.appendChild(e); return e; };
+  const O = first.map((w, i) => ({ e: mk('ow8', w), w, a: i * Math.PI / 3, back: false })), P = [...'answerdefault'].map((c, i) => ({ e: mk('oc8', c), a: i * Math.PI * 2 / 13 }));
+  let sz = [0, 0], spd = .36, want = .36, size = 1, wantSize = 1, tp = 0, orbit = 0;
+  const fresh = () => { let w; do w = W[Math.random() * W.length | 0]; while (O.some((o) => o.w === w)); return w; };
+  const place = (o, rx, ry, dir, bob) => {
+    const c = Math.cos(o.a), s = Math.sin(o.a), d = (s + 1) / 2, x = sz[0] / 2 + c * rx * size, y = sz[1] / 2 + (s * ry - c * 15 * dir + bob) * size;
+    o.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) scale(${((.74 + .3 * d) * (.4 + .6 * size)).toFixed(3)})`; o.e.style.opacity = ((.26 + .74 * d) * Math.min(1, size * 1.6)).toFixed(2); return d;
+  };
+  const lay = (t) => {
+    O.forEach((o, i) => { const d = place(o, sz[0] / 2 - 60, sz[1] * .3, 1, Math.sin(t / 900 + i * 1.7) * 3); if (d < .12 && !o.back && !open) { o.back = true; o.w = fresh(); to(o.e, o.w, 900); } else if (d > .4) o.back = false; });
+    P.forEach((o, i) => place(o, sz[0] / 2 - 22, sz[1] * .41, -1, Math.sin(t / 700 + i) * 4));
+  };
+  const turn = (t) => {
+    const dt = Math.min(.05, (t - tp) / 1000); tp = t; if (!seen || document.hidden || (open && size < .02)) { orbit = 0; return; }
+    spd += (want - spd) * Math.min(1, dt * 3.2); size += (wantSize - size) * Math.min(1, dt * 4.5);
+    O.forEach((o) => { o.a += spd * dt; }); P.forEach((o) => { o.a -= spd * .6 * dt; }); lay(t); orbit = requestAnimationFrame(turn);
+  };
+  const start = () => { if (still) { size = wantSize; lay(0); } else if (!orbit) { tp = performance.now(); orbit = requestAnimationFrame(turn); } };
+  const fit = () => { if (stage.clientWidth && stage.clientHeight > 100) sz = [stage.clientWidth, stage.clientHeight]; if (still) lay(0); };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) start(); }); window.addEventListener('resize', fit); fit();
+  if ('IntersectionObserver' in window) new IntersectionObserver((r) => { seen = r[0].isIntersecting; if (seen) start(); }).observe(root);
   const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
   const read = async (p) => {
     const k0 = await crypto.subtle.importKey('raw', new TextEncoder().encode(p), 'PBKDF2', false, ['deriveKey']);
@@ -139,17 +158,20 @@ function film(box) {
   const say = (w, m) => { word = w; mode = 'say'; t1 = performance.now(); strip.dataset.m = m; };
   const typing = () => { mode = 'type'; strip.dataset.m = ''; };
   const wait = (ms) => new Promise((f) => setTimeout(f, still ? 0 : ms));
-  const panel = (v) => { form.hidden = !v; btn.setAttribute('aria-expanded', v); if (v) { typing(); draw(0); if (!loop) loop = requestAnimationFrame(spin); } };
+  const panel = (v) => { form.hidden = !v; btn.setAttribute('aria-expanded', v); stage.classList.toggle('ty8', v); want = .36; if (v) { typing(); draw(0); if (!loop) loop = requestAnimationFrame(spin); } };
   const label = (i, s) => { E[i].previousElementSibling.textContent = s; };
-  const show = (N) => { open = true; clearInterval(timer); root.classList.add('op8'); panel(false); btn.querySelector('span').textContent = 'Lock'; E.forEach((e, i) => { label(i, N[i]); setTimeout(() => { if (open) to(i, N[i], 900); }, i * 90); }); };
-  const hide = () => { open = false; first.forEach((w, i) => { now[i] = w; }); root.classList.remove('op8'); btn.querySelector('span').textContent = 'Unlock'; E.forEach((e, i) => { label(i, 'Locked website'); to(i, first[i], 700); }); setTimeout(start, 900); };
-  btn.addEventListener('click', () => { if (open) { hide(); return; } panel(form.hidden); if (!form.hidden) { msg.innerHTML = ask; inp.focus(); } });
-  inp.addEventListener('input', () => { typing(); E.forEach((e, i) => to(i, now[i], 320)); });
+  const show = (N) => { open = true; stage.inert = true; root.classList.add('op8'); E.forEach((e, i) => { e.textContent = rnd(N[i].length); label(i, N[i]); setTimeout(() => { if (open) to(e, N[i], 1000); }, 250 + i * 110); }); setTimeout(() => { if (open) panel(false); }, 500); };
+  const hide = () => { open = false; stage.inert = false; root.classList.remove('op8'); panel(false); size = still ? 1 : 0; wantSize = 1; spd = 4; E.forEach((e, i) => { run.set(e, (run.get(e) || 0) + 1); e.textContent = first[i]; label(i, 'Locked website'); }); start(); };
+  btn.addEventListener('click', () => { panel(true); msg.innerHTML = ask; inp.focus({ preventScroll: true }); });
+  const close = () => { inp.value = ''; panel(false); btn.focus({ preventScroll: true }); };
+  document.getElementById('cx8').addEventListener('click', close); form.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  lock.addEventListener('click', () => { hide(); btn.focus({ preventScroll: true }); });
+  inp.addEventListener('input', () => { typing(); spd = Math.min(3.4, spd + .9); });
   form.addEventListener('submit', async (e) => {
-    e.preventDefault(); const go = form.querySelector('button'); if (go.disabled) return; go.disabled = true; msg.textContent = 'Checking…'; mode = 'check'; strip.dataset.m = '';
+    e.preventDefault(); const go = form.querySelector('[type=submit]'); if (go.disabled) return; go.disabled = true; msg.textContent = 'Checking…'; mode = 'check'; strip.dataset.m = ''; want = 7;
     let N = null; const w0 = wait(650); try { N = await read(inp.value.trim().toLowerCase().replace(/[\s-]+/g, '')); } catch (x) {} await w0;
-    if (N) { say('unlocked', 'ok'); msg.textContent = 'Unlocked'; await wait(950); go.disabled = false; inp.value = ''; show(N); btn.focus({ preventScroll: true }); }
-    else { say('wrong password', 'no'); msg.innerHTML = 'That password didn’t work. ' + ask.slice(ask.indexOf('<a')); inp.value = ''; go.disabled = false; inp.focus(); const w1 = word, t2 = t1; await wait(1500); if (mode === 'say' && word === w1 && t1 === t2) typing(); }
+    if (N) { say('unlocked', 'ok'); msg.textContent = 'Unlocked'; wantSize = 0; await wait(950); go.disabled = false; inp.value = ''; show(N); lock.focus({ preventScroll: true }); }
+    else { say('wrong password', 'no'); spd = -5; want = .36; msg.innerHTML = 'That password didn’t work. ' + ask.slice(ask.indexOf('<a')); inp.value = ''; go.disabled = false; inp.focus(); const w1 = word, t2 = t1; await wait(1500); if (mode === 'say' && word === w1 && t1 === t2) typing(); }
   });
   start();
 })();
