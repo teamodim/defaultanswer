@@ -125,15 +125,31 @@ function film(box) {
     const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: bytes(L.s), iterations: L.n, hash: 'SHA-256' }, k0, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
     return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(L.v) }, k, bytes(L.c))));
   };
-  const panel = (v) => { form.hidden = !v; btn.setAttribute('aria-expanded', v); };
+  // the strip: noise everywhere, typed letters light up but stay scrambled
+  const strip = form.querySelector('.st8'), on = strip.querySelector('b'), off = strip.querySelector('em'), G = A + '0123456789', rnd = (n) => { let s = ''; while (n-- > 0) s += G[Math.random() * G.length | 0]; return s; };
+  let mode = 'type', word = '', t1 = 0, loop = 0, old = 0;
+  const room = () => Math.max(8, Math.floor((strip.clientWidth - 30) / (parseFloat(getComputedStyle(on).fontSize) * .602)));
+  const draw = (t) => {
+    const n = room(), c = Math.min(inp.value.length, n - 1);
+    if (mode === 'say') { const p = still ? 1 : Math.min(1, (t - t1) / 420), k = Math.round(word.length * p); on.textContent = word.slice(0, k) + rnd(word.length - k); off.textContent = rnd(Math.round((n - word.length - 1) * (1 - p))); return; }
+    if (still) { on.textContent = '•'.repeat(c); off.textContent = ''; return; }
+    on.textContent = rnd(mode === 'check' ? n - 1 : c); off.textContent = mode === 'check' ? '' : rnd(n - c - 1);
+  };
+  const spin = (t) => { if (form.hidden) { loop = 0; return; } if (t - old > (mode === 'type' ? 85 : 40)) { old = t; draw(t); } loop = requestAnimationFrame(spin); };
+  const say = (w, m) => { word = w; mode = 'say'; t1 = performance.now(); strip.dataset.m = m; };
+  const typing = () => { mode = 'type'; strip.dataset.m = ''; };
+  const wait = (ms) => new Promise((f) => setTimeout(f, still ? 0 : ms));
+  const panel = (v) => { form.hidden = !v; btn.setAttribute('aria-expanded', v); if (v) { typing(); draw(0); if (!loop) loop = requestAnimationFrame(spin); } };
   const label = (i, s) => { E[i].previousElementSibling.textContent = s; };
   const show = (N) => { open = true; clearInterval(timer); root.classList.add('op8'); panel(false); btn.querySelector('span').textContent = 'Lock'; E.forEach((e, i) => { label(i, N[i]); setTimeout(() => { if (open) to(i, N[i], 900); }, i * 90); }); };
   const hide = () => { open = false; first.forEach((w, i) => { now[i] = w; }); root.classList.remove('op8'); btn.querySelector('span').textContent = 'Unlock'; E.forEach((e, i) => { label(i, 'Locked website'); to(i, first[i], 700); }); setTimeout(start, 900); };
   btn.addEventListener('click', () => { if (open) { hide(); return; } panel(form.hidden); if (!form.hidden) { msg.innerHTML = ask; inp.focus(); } });
+  inp.addEventListener('input', () => { typing(); E.forEach((e, i) => to(i, now[i], 320)); });
   form.addEventListener('submit', async (e) => {
-    e.preventDefault(); const go = form.querySelector('button'); if (go.disabled) return; go.disabled = true; msg.textContent = 'Checking…';
-    let N = null; try { N = await read(inp.value.trim().toLowerCase().replace(/[\s-]+/g, '')); } catch (x) {}
-    go.disabled = false; if (N) { inp.value = ''; show(N); btn.focus(); } else { msg.innerHTML = 'That password didn’t work. ' + ask.slice(ask.indexOf('<a')); inp.select(); }
+    e.preventDefault(); const go = form.querySelector('button'); if (go.disabled) return; go.disabled = true; msg.textContent = 'Checking…'; mode = 'check'; strip.dataset.m = '';
+    let N = null; const w0 = wait(650); try { N = await read(inp.value.trim().toLowerCase().replace(/[\s-]+/g, '')); } catch (x) {} await w0;
+    if (N) { say('unlocked', 'ok'); msg.textContent = 'Unlocked'; await wait(950); go.disabled = false; inp.value = ''; show(N); btn.focus({ preventScroll: true }); }
+    else { say('wrong password', 'no'); msg.innerHTML = 'That password didn’t work. ' + ask.slice(ask.indexOf('<a')); inp.value = ''; go.disabled = false; inp.focus(); const w1 = word, t2 = t1; await wait(1500); if (mode === 'say' && word === w1 && t1 === t2) typing(); }
   });
   start();
 })();
