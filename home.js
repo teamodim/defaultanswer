@@ -100,7 +100,7 @@ function film(box) {
   if (window.IntersectionObserver) new IntersectionObserver((e) => { seen = e[0].isIntersecting; if (auto) { go(i); play(); } }, { threshold: .35 }).observe(v);
 })();
 (function () {
-  const L = {"n":600000,"s":"l4q2lBY5geJc6xZIKG6ZPQ==","v":"kLZ76l4ROfcrsbnO","c":"3a3LKmooGRQPIjm+zF1sbQp6h4Z3/lkGISs9xuWaRpOFCrrNPJ+LNwM06DqPIRgGMihflnAbgJV7o5fgQT7aqdrkjQKbSY0Py/SrrzTPUabbvu6wpU/sRcrMBV4iwgc1RoHfaIUgl5J5ob77xJJOOe5GgIfUO9j/MPe2t0X0BNZLsBDApkkghLkwSNROejJXA5SJnchTbudMvG6wQdu6b7LC9K1c61WluNNgiYiPY/gjeuqxA2jwd4RU5tAhBRmtP2iJEkxjNF4EZ1cnpgLPx/9ZCPLhFGxkR6pS+dxlV92PRvqXWcExe1u8SM33QgtBEHttej6Ah9pTIKfwf88+sojNKJIJFP47jrwrTzb9yIA="}, W = 'quiet harbour,paper lantern,seven rivers,small orbit,northern maple,copper field,velvet window,silent engine,winter garden,hollow bridge,amber kettle,slow thunder,distant piano,marble river,hidden orchard,gentle comet,wooden planet,salt meadow,early signal,crooked ladder,linen sky,borrowed moon,silver pocket,open valley'.split(',');
+  const L = {"n":600000,"s":"D9VhYKMLrdfrzQFE3udRfw==","v":"i6TyEzgBIXmU3Cvl","c":"4CLxRdncRWUYzXYIbDkzoPLFl3KEk6xtf7bm6Ict+C4PiHrbK129G4QOx5sQezwgt36dYSkq26N0QFdj50eUhwNety8WePaeP7RLS2s4HjsVFpEc/9YLfqiiJe//Qm7SiaxhEeiT2lTFqLMBwZWEkUMDjMybTSjH+jlzYJKT9/+ZV7cdrbCSSJN9xiE30j4Z0lxDcqNO/YbRYFHoClDSCpYQzWCdK91lkw6OX+RUF+w5F7IRP4dICEUlXG9TVHX3V59yRXZjSDTjFVX+IilpSqmvJe3rkRQatXKPOQpY8vYZdMnkZieWW8fz3BaGYPuJMt+VMR5/iExT5lXAKFDxtm/O8qjh1CPW1/C314OD7Rc="}, W = 'quiet harbour,paper lantern,seven rivers,small orbit,northern maple,copper field,velvet window,silent engine,winter garden,hollow bridge,amber kettle,slow thunder,distant piano,marble river,hidden orchard,gentle comet,wooden planet,salt meadow,early signal,crooked ladder,linen sky,borrowed moon,silver pocket,open valley'.split(',');
   const root = document.getElementById('pf9'); if (!root) return;
   const E = [...root.querySelectorAll('.sw8')], A = 'abcdefghijklmnopqrstuvwxyz', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const btn = document.getElementById('ub8'), form = document.getElementById('uf8'), inp = document.getElementById('up8'), msg = document.getElementById('um8'), ask = msg.innerHTML;
@@ -132,7 +132,7 @@ function film(box) {
   btn.addEventListener('click', () => { if (open) { hide(); return; } panel(form.hidden); if (!form.hidden) { msg.innerHTML = ask; inp.focus(); } });
   form.addEventListener('submit', async (e) => {
     e.preventDefault(); const go = form.querySelector('button'); if (go.disabled) return; go.disabled = true; msg.textContent = 'Checking…';
-    let N = null; try { N = await read(inp.value.trim().toLowerCase().replace(/[\s-]+/g, '-')); } catch (x) {}
+    let N = null; try { N = await read(inp.value.trim().toLowerCase().replace(/[\s-]+/g, '')); } catch (x) {}
     go.disabled = false; if (N) { inp.value = ''; show(N); btn.focus(); } else { msg.innerHTML = 'That password didn’t work. ' + ask.slice(ask.indexOf('<a')); inp.select(); }
   });
   start();
