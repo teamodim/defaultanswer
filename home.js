@@ -99,3 +99,41 @@ function film(box) {
   v.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true }); v.addEventListener('touchend', (e) => { const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 45) pick(i + 1); });
   if (window.IntersectionObserver) new IntersectionObserver((e) => { seen = e[0].isIntersecting; if (auto) { go(i); play(); } }, { threshold: .35 }).observe(v);
 })();
+(function () {
+  const L = {"n":600000,"s":"l4q2lBY5geJc6xZIKG6ZPQ==","v":"kLZ76l4ROfcrsbnO","c":"3a3LKmooGRQPIjm+zF1sbQp6h4Z3/lkGISs9xuWaRpOFCrrNPJ+LNwM06DqPIRgGMihflnAbgJV7o5fgQT7aqdrkjQKbSY0Py/SrrzTPUabbvu6wpU/sRcrMBV4iwgc1RoHfaIUgl5J5ob77xJJOOe5GgIfUO9j/MPe2t0X0BNZLsBDApkkghLkwSNROejJXA5SJnchTbudMvG6wQdu6b7LC9K1c61WluNNgiYiPY/gjeuqxA2jwd4RU5tAhBRmtP2iJEkxjNF4EZ1cnpgLPx/9ZCPLhFGxkR6pS+dxlV92PRvqXWcExe1u8SM33QgtBEHttej6Ah9pTIKfwf88+sojNKJIJFP47jrwrTzb9yIA="}, W = 'quiet harbour,paper lantern,seven rivers,small orbit,northern maple,copper field,velvet window,silent engine,winter garden,hollow bridge,amber kettle,slow thunder,distant piano,marble river,hidden orchard,gentle comet,wooden planet,salt meadow,early signal,crooked ladder,linen sky,borrowed moon,silver pocket,open valley'.split(',');
+  const root = document.getElementById('pf9'); if (!root) return;
+  const E = [...root.querySelectorAll('.sw8')], A = 'abcdefghijklmnopqrstuvwxyz', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const btn = document.getElementById('ub8'), form = document.getElementById('uf8'), inp = document.getElementById('up8'), msg = document.getElementById('um8'), ask = msg.innerHTML;
+  const first = E.map((e) => e.textContent), run = E.map(() => 0); let open = false, seen = true, timer = 0, turn = 0;
+  const to = (i, word, ms) => {
+    const e = E[i], from = e.textContent, id = ++run[i], t0 = performance.now(), n = Math.max(from.length, word.length); let last = 0;
+    if (still) { e.textContent = word; return; }
+    const f = (t) => {
+      if (id !== run[i]) return; const p = Math.min(1, (t - t0) / ms);
+      if (p === 1) { e.textContent = word; return; }
+      if (t - last > 55) { last = t; let s = ''; const len = Math.round(from.length + (word.length - from.length) * p);
+        for (let k = 0; k < len; k++) { const c = word[k] || ''; s += p > .25 + .7 * k / n ? c : c === ' ' ? ' ' : A[Math.random() * 26 | 0]; } e.textContent = s; }
+      requestAnimationFrame(f);
+    }; requestAnimationFrame(f);
+  };
+  const tick = () => { if (open || !seen || document.hidden) return; const i = turn++ % E.length, used = E.map((e) => e.textContent); let w; do w = W[Math.random() * W.length | 0]; while (used.includes(w)); to(i, w, 900); };
+  const start = () => { clearInterval(timer); if (!still) timer = setInterval(tick, 550); };
+  if ('IntersectionObserver' in window) new IntersectionObserver((r) => { seen = r[0].isIntersecting; }).observe(root);
+  const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const read = async (p) => {
+    const k0 = await crypto.subtle.importKey('raw', new TextEncoder().encode(p), 'PBKDF2', false, ['deriveKey']);
+    const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: bytes(L.s), iterations: L.n, hash: 'SHA-256' }, k0, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(L.v) }, k, bytes(L.c))));
+  };
+  const panel = (v) => { form.hidden = !v; btn.setAttribute('aria-expanded', v); };
+  const label = (i, s) => { E[i].previousElementSibling.textContent = s; };
+  const show = (N) => { open = true; clearInterval(timer); root.classList.add('op8'); panel(false); btn.querySelector('span').textContent = 'Lock'; E.forEach((e, i) => { label(i, N[i]); setTimeout(() => { if (open) to(i, N[i], 900); }, i * 90); }); };
+  const hide = () => { open = false; root.classList.remove('op8'); btn.querySelector('span').textContent = 'Unlock'; E.forEach((e, i) => { label(i, 'Locked website'); to(i, first[i], 700); }); setTimeout(start, 900); };
+  btn.addEventListener('click', () => { if (open) { hide(); return; } panel(form.hidden); if (!form.hidden) { msg.innerHTML = ask; inp.focus(); } });
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault(); const go = form.querySelector('button'); if (go.disabled) return; go.disabled = true; msg.textContent = 'Checking…';
+    let N = null; try { N = await read(inp.value.trim().toLowerCase().replace(/[\s-]+/g, '-')); } catch (x) {}
+    go.disabled = false; if (N) { inp.value = ''; show(N); btn.focus(); } else { msg.innerHTML = 'That password didn’t work. ' + ask.slice(ask.indexOf('<a')); inp.select(); }
+  });
+  start();
+})();
